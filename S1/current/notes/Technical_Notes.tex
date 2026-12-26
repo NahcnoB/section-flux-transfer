@@ -1,0 +1,230 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,newtxtext,newtxmath,graphicx,booktabs,tabularx,float,caption,fancyhdr,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Technical notes on the transfer of cell velocities and section totals}}
+\newcommand{\RR}{\mathrm{Re}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\captionsetup{labelfont=bf,labelsep=period,font=small}
+\captionsetup[table]{position=top}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Supplementary File S1}\fancyhead[R]{\small Section totals and local balance}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{0.42em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.07}
+\raggedbottom
+\begin{document}
+{\Large\bfseries Technical notes\par}
+{\large\itshape Testing Section Totals before Transferring Cell Velocities to a Locally Balanced Flow Model\par}
+\section{Reference simulations and archived predictors}
+\textbf{Grid and domain checks.} We regenerated the grid coordinates, widths and solid masks and matched all five stored array digests for each of the 210 original conditions. We also examined archived sensitivity tests for the reference simulations (\texttt{current/archive}). In three isolated-body comparisons of $h=1/32$ with $1/48$, the largest relative differences in Strouhal number, mean drag coefficient and RMS lift coefficient were 0.041\%, 0.148\% and 1.232\%, respectively. For tandem circles at $g=5$, $\RR=150$, moving both the outlet and the end of the fine wake region downstream by $10D$ reduced the fitted Strouhal number by 0.008\%. Increasing inlet distance and domain height together from $(10,20)D$ to $(19.5,50)D$ reduced it by 3.62\%. These comparisons measure sensitivity of integral observables. The local velocity error of the DNS near a cut face remains unknown.
+
+\textbf{Observations.} For the original fits, each radius was excluded in turn from a 210-condition development grid. Each fit used the 175 conditions at the other five radii. The observation was one snapshot at zero-based index 90, with both velocities at 10,576 fluid points on a registered $256\times64$ grid. Registration maps the gap linearly to length 5. The common square-body mask excludes 240 of the $169\times64$ samples on the selected columns. The observed columns were 0--160 and 174, 185, 196, 207, 217, 228, 239 and 250. A source-trained regression filled the other 87 columns before state estimation. The forecast used the known parameters and no later observations. We scored frames 91--990 ($T=900$), with no phase adjustment. The two $64\times64$ patches retain the native cell velocities. Only the registered averages were observed at the target condition.
+
+\textbf{Predictor.} The primary predictor uses 32 static coordinates and 84 complex pairs assigned to 15 rates. The log fundamental rate uses a polynomial in scaled gap, squared radius and Reynolds number with maximum degrees 3, 1 and 2, respectively, together with a linear term in features of the upstream observation. For the first three rates we use quadratic interpolation among three neighboring phase corrections on a grid with spacing 0.5 radians at the final lead. An affine map of the resulting 200 real features gives the patch coefficients on two $192\times21$ angular and radial grids. Bilinear evaluation uses a fixed radial coordinate on one grid and normalized wall-to-patch distance on the other, with respective weights $1-4\rho^2$ and $4\rho^2$. We use its stored outputs without refitting.
+
+\textbf{Transferred increment.} One control adds a mean increment $B$ transferred from neighboring radii to the prediction. To construct it, we used the two bracketing source radii at the same $g$ and $\RR$, or the last two available radii for extrapolation to the circle. The latter weights are $-1$ at $\rho=1/4$ and $2$ at $3/8$. Thus the circular cases change both geometry and the construction of $B$. At each source, the intercept of a joint harmonic fit to frames 0--999 supplies the static field. The fit includes eight harmonics and, for records classified as having a second frequency, nine additional frequency combinations. In each octant we mapped the wall intersection along a ray to the same fraction of wall arclength on the source. We joined the mapped wall point to the original ray intersection with the patch edge and retained the fractional position along this segment. For source bilinear weights $w_i$, wall distance $\ell$ at the mapped point and distances $\ell_i$ at wet source centers, we used weights $w_i\ell/\sum_{\rm wet} w_i\ell_i$ on the wet centers. Linear interpolation in radius then gives the transferred field. We subtracted the baseline static field and multiplied the difference by $(1+\cos(\pi d/8))/2$ for distances $d<8$ cells from the nearest corner fluid cell. The increment is zero elsewhere.
+
+\textbf{Site selection.} The six original masks contain 0, 4, 12, 48, 128 and 212 corner cells per body. Following the archive's 16-cell minimum for reporting a relative corner error, the primary comparison uses the three largest radii, hence 105 conditions and two sites per condition.
+
+We also used 35 conditions at $\rho=3/16$, previously studied outside this 210-condition grid. The separate predictor averages the Cartesian means at $\rho=1/8$ and $1/4$ with zero extension. Its increment $B$ is the tapered difference between the average after wall mapping and the Cartesian average. All means use frames 91--990. We score only the mean on 32 corner cells per body. This comparison changes the predictor and geometry together. Both datasets had been examined during model development.
+\newpage
+\section{Boundary dual and the effects of changing the input}
+Write the discrepancy as $q=Kz$ for the Euclidean start. Here $K$ subtracts the stored section sums of the balanced projection of $Pz$ from the wet streamwise sums of $z$, before multiplication by $h$. With the range condition in the article, $L$ spans the image of $R'$ and the dual of the reduced exterior program is
+\begin{equation}
+\begin{aligned}
+ t(\delta)=\max_{y,a,b}\quad &y^Tq-(\delta/h)\|y\|_1\\
+ \text{subject to}\quad &L^Ty=0,\qquad a+b=\mathbf{1}^Ty,\\
+ & n(|a|+|b|)+2\|A^Ty-b\mathbf{1}\|_1\le1 .
+\end{aligned}\label{eq:dual}
+\end{equation}
+The unrestricted image coordinates require $L^Ty=0$. For the boundary terms, write $y^T(s\mathbf{1}+Aw)=as+b(s+\mathbf{1}^Tw)+(A^Ty-b\mathbf{1})^Tw$. The bounds $nt$, $nt$ and $2t$ on the two scalar magnitudes and $\|w\|_\infty$ give the displayed cost, and the section tolerance allows the loss $(\delta/h)\|y\|_1$. Splitting the absolute values in the primal into pairs of inequalities gives these signed multipliers as differences of nonnegative multipliers. Strong duality gives equality. All exact totals are feasible with unrestricted boundaries since $A$ is invertible. In particular $t$ is nonincreasing, convex and piecewise linear in $\delta$.
+
+For any maximizing $y$ in Equation~\eqref{eq:dual} at $\delta=0$ and the matching DNS mean $z^*$,
+\begin{equation}
+ t(0)=y^TKz^*+\sum_{p\ {\rm wet}}(K^Ty)_p^T(z_p-z^*_p).
+ \label{eq:signed}
+\end{equation}
+Each summand uses both components at center $p$. Summing by input column locates the contributing velocities, whereas $y_jq_j$ gives the contribution of section $j$. Terms can cancel. This partition holds the weight fixed. Another optimal weight can give a different partition, and a replacement can change the optimum.
+
+For the maximizing weights we obtained, the largest absolute cell contribution in Equation~\eqref{eq:signed} fell within one grid spacing of the wall at 208 of 210 primary sites. It lay on a strip at 139 primary sites and at none of the 70 sites at $3/16$. The column contributions and the signed DNS term are available in File S1. We used the initial weights only for attribution.
+
+\textbf{Replacements.} For each prediction and the matching DNS mean we solve the recovery problem using that field for both the input and the totals. We repeat the calculation after adding $B$ to the prediction and, separately, after replacing both components by their DNS means on the strips, the corner cells or the wet centers within $h$ of the wall. We also replace the complement of the strip or wall set. Each input defines its own $f_0$ and $q$. These substitutions are diagnostics requiring the reference. To limit the jump across a replacement boundary we also tested full replacement to distance $h$ with a half-cosine taper to zero at $3h$.
+
+Replacing only the strip centers by DNS values lowered $t(0)$ at 189 of the 210 primary sites and raised it at 21. At 69 of the 189 sites, all at $\rho=1/4$, the decrease was below 0.1\%. Replacing all wet centers within one spacing of the wall lowered it at 154 and raised it at 56, all at $\rho=1/4$ (Figure~\ref{fig:attr}). Every one of these wall replacements still required a boundary change at $\delta_{\rm ref}$. The replacement tapered to zero at $3h$ gave a smaller $t(0)$ than both the abrupt replacement and the unmodified prediction at all 210 sites. The taper also changes values beyond $h$, confounding the two effects. The smallest $\delta_*$ with this taper was 0.003434, still above $\delta_{\rm ref}$. At $3/16$ three rear sites fell below it. Replacing all corner cells reduced the primary median of $t(0)$ from 0.25232 to 0.13909.
+
+The pooled median fell when we replaced the region outside the wall layer (Table~\ref{tab:other}). The direction reversed at 131 of 210 sites and in four of the six group medians.
+\begin{table}[H]\centering
+\caption{Medians of $t(0)$ and number of paired increases after replacing only wet centers farther than $h$ from the wall. Each group contains 35 sites. Pair \texttt{base} with \texttt{other} by \texttt{i} and \texttt{site} in \texttt{v6\_cases.csv} at zero tolerance.}\label{tab:other}
+\begin{tabular*}{0.86\linewidth}{@{\extracolsep{\fill}}clrrr@{}}
+\toprule
+$\rho$ & Cylinder & Prediction & Replacement & Increases\\
+\midrule
+\({ 1/4 }\) & Front & 0.13193 & 0.14179 & 26\\
+\({ 1/4 }\) & Rear & 0.07256 & 0.06982 & 14\\
+\({ 3/8 }\) & Front & 0.61251 & 0.65886 & 35\\
+\({ 3/8 }\) & Rear & 0.32073 & 0.35479 & 35\\
+\({ 1/2 }\) & Front & 0.44429 & 0.44880 & 21\\
+\({ 1/2 }\) & Rear & 0.23011 & 0.18669 & 0\\
+\midrule
+All & Both & 0.25232 & 0.24350 & 131\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\newpage
+\section{Input comparisons by radius and cylinder}
+The response varied with the prediction. At the front cylinder at $\rho=3/8$, adding $B$ reduced the median from 0.61251 to 0.10872. Strip replacement alone gave 0.32416. At $\rho=1/4$, adding $B$ raised $t(0)$ at all 70 sites. At $3/16$, adding $B$ or replacing the strip or wall cells also raised it at all 70 sites. Replacing the complement of the strips at this radius left a median of only 0.00945. This test leaves the predicted values on the strips. It demonstrates the dependence on the surrounding field.
+
+\begin{figure}[H]\centering
+\includegraphics[width=122mm]{Attribution.pdf}
+\caption{Peak boundary change at exact recovery for the (\textbf{a}) front and (\textbf{b}) rear cylinders. Each symbol gives a median over 35 conditions. A capped line to its right spans the 10th to 90th percentiles. Radii increase from left to right within each input. Base denotes the prediction and $+B$ adds the transferred increment. Strip and Wall replace selected wet cells by DNS values. DNS uses the full DNS mean. The predictions at $\rho=3/16$ use the separate predictor.}\label{fig:attr}
+\end{figure}
+\newpage
+\section{Controlled perturbations and shorter simulations}
+\textbf{Prescribed velocity increments.} We added a streamwise perturbation to the DNS mean at a strip center of minimum wall distance, at row 5 of the same column and at row 5 of column 5, using zero-based indices and breaking ties in row-major order. A fourth perturbation circulates flow on the four shared faces of the fully open block in rows and columns 5 and 6. We averaged the face increments to centers and matched the largest absolute component to the single-cell amplitude. The circulation balances exactly before storage. For each pattern we used both signs at amplitudes 0.01, 0.1 and 0.5.
+
+A unit streamwise input at a strip center alone required a boundary change between 0.089 and 0.696 on the four masks. The same input at row 5 of that column required 0.091 to 0.699, despite its different wall distance. In the fully open column the requirement was 1.0023 on every mask, and for the balanced circulation it was 0.00028. Added to the primary DNS means at the positive amplitude 0.1, the open-column and strip inputs gave medians of 0.10077 and 0.02555. The circulation at the same peak amplitude left the median at 0.00188. Over 6720 combinations of site, pattern, sign and amplitude, the difference between the perturbed result and the isolated response scaled by the absolute amplitude never exceeded the DNS value of $t(0)$ beyond $10^{-8}$. This follows from the triangle inequality for the minimum peak change as a function of $q$. The small response to the isolated circulation arises after averaging it to centers and reconstructing the faces.
+
+\textbf{Smoother inputs and transfer between grids.} To test a smoother input, we averaged the two DNS means at neighboring Reynolds numbers at each interior Reynolds number. Substituting just one neighbor as both input and target merely repeats another DNS control. A final test used archived short-domain means for circles at $g=5$, $\RR=150$. These runs used outlet coordinate 32.5 and discard time 600. We compared $h=1/32$ at steps 0.00625 and 0.003125 with $h=1/40$ at step 0.005. We mapped the finer mean to coarse wet centers by bilinear interpolation with dry values set to zero. On mixed stencils a second variant averaged velocity divided by wall distance at wet neighbors with renormalized weights and multiplied by the target distance.
+
+Averaging the adjacent DNS means gave a median of 0.00190 for the 126 primary sites with two neighbors. All admitted fixed boundaries at $\delta_{\rm ref}$. For the short-domain circles, $t(0)$ at the coarse spacing was 0.00220 at the front and 0.00219 at the rear. Halving the step changed neither value to this precision. Mapping the finer mean with dry zeros gave 0.02322 and 0.00991. Wall-distance interpolation gave 0.01759 and 0.00857. The minimum tolerances of the two mapped means were 0.002580 and 0.002834 at the front, above $\delta_{\rm ref}$. At $\delta_{\rm ref}$ these two inputs still required boundary changes of 0.000377 and 0.000896. At the rear the minimum tolerances were 0.001241 and 0.001364, below it. The comparison scale therefore excluded a simulation mean at one of the two sites once the grid had changed. Changing the sampling and interpolation together can increase the discrepancy even for a simulation mean. Local grid convergence remains unresolved.
+
+\textbf{Sampling.} The short runs used a height of $20D$ and saved snapshots every 0.1 time units. We took 900 samples per run at indices 91--990. To check the slight origin offsets across runs, we also interpolated in time to 900 equally spaced instants in the common interval $[609.10625,699.003125]$. On the finer grid, 44 of 212 corner cells per body required a mixed stencil. Table~\ref{tab:short} gives the changes from the short reference. Both components enter the norm. The difference between the original and aligned estimates of each change was below 0.000674\% of the corresponding short mean norm.
+\begin{table}[H]\centering
+\caption{Change in the short-domain corner mean relative to its own baseline mean norm, in percent, before alignment. The refined runs combine spatial and temporal changes with interpolation.}\label{tab:short}
+\begin{tabular*}{0.9\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Change & Front & Rear\\
+\midrule
+Half time step & 0.0000761 & 0.001109\\
+Refined grid and step, dry zeros & 2.02161 & 1.40809\\
+Refined grid and step, wall distances & 2.46996 & 1.77171\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\newpage
+\section{How far must the velocity reference move to give a tie?}
+Consider the two-place record of the prediction's own totals with the Euclidean start. Fix both candidate fields. Write $U_0$ for Start, $U_1$ for a repair and $U^*$ for the DNS reference. Each vector stacks both corner velocity components over the $T=900$ frames of a primary site. Put
+\[
+  D_c=U_1-U_0,\qquad s_c=100\|D_c\|_2/\|U^*\|_2,\qquad
+  E_j=100\|U_j-U^*\|_2/\|U^*\|_2 .
+\]
+Moving the reference by $v$ changes the difference of the two squared error numerators by $-2v^TD_c$. Their denominators remain common. Hence for $s_c>0$ the smallest displacement giving equal scores is parallel to $D_c$, with signed length in percent of the original reference norm
+\begin{equation}
+ \eta=\frac{E_1^2-E_0^2}{2s_c},\qquad
+ v=\frac{\eta}{100}\|U^*\|_2\,\frac{D_c}{\|D_c\|_2}.
+\end{equation}
+A positive $\eta$ means the repair initially had larger error. Equality is attained at the stated displacement. Increasing the displacement slightly along the same direction reverses a strict ordering.
+
+\textbf{Choice of denominator.} The correction is constant across time. Its minimum magnitude as a percentage of the corner mean norm is therefore $|\eta|/a$, where
+\[
+ a=\frac{\sqrt{T}\|\overline{U^*}\|_2}{\|U^*\|_2}.
+\]
+The overbar averages each component at each corner cell over time. The two percentages coincide for a steady reference. Both use the original framewise scores to define a tie.
+
+\begin{table}[H]\centering
+\caption{Primary comparisons out of 210 for which some reference displacement within the indicated radius could give a tie. Parentheses count the subset where the original repair increased the error. Stack and Mean specify the reference norm. Each site and method can have a different minimizing direction.}\label{tab:tie}
+\begin{tabular*}{0.92\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Repair & Norm & 0.1\% & 1.2\% & 2.5\%\\
+\midrule
+Energy & Stack & 3 (1) & 53 (30) & 100 (51)\\
+Energy & Mean & 2 (1) & 49 (26) & 97 (51)\\
+Edge & Stack & 0 (0) & 5 (1) & 11 (5)\\
+Edge & Mean & 0 (0) & 4 (1) & 11 (5)\\
+
+\bottomrule\end{tabular*}
+\end{table}
+
+\textbf{Reproduction.} The script \texttt{tienorm8.py} implements the conversion. Use \texttt{shift=none} and $\rho\ge 1/4$ in \texttt{v8\_ties.csv}. The column \texttt{signed\_tie} is $\eta$. Match each site and index to \texttt{data/design.csv}, where $N=h^2\|U^*\|_2^2$. Read the DNS mean from the second half of the component rows for that site in array \texttt{a<i>} of \texttt{data/means.npz}. Select the corner cells with \texttt{Grid(r).c} as in \texttt{sections6.py}. Count absolute margins at or below each radius and use \texttt{change} above $10^{-8}$ percentage points for an original increase.
+
+\textbf{Directions from the short runs.} At $g=5$, $\RR=150$, for circles, Energy minus Start was $+1.291$ percentage points at the front and $-0.0236$ at the rear. We added the three short-domain shifts in Table~\ref{tab:short} to the main DNS reference, separately for the original and common sampling times. In all six comparisons Start had the lowest error at the front, Energy at the rear and Edge the highest at both sites. The rear margin for Energy was only $-0.1995\%$ in the stack norm. At the rear both mapped changes projected onto the repair direction with positive sign. A displacement of sufficient size can therefore move away from a tie. The counts in Table~\ref{tab:tie} measure sensitivity to direction and magnitude. The short simulations give neither a probability of reversal nor an uncertainty bound for the archive.
+\newpage
+\section{Meeting two speed limits with a rounded record}
+We use each prediction's own record with step 0.01 and the Euclidean start. For a common multiplier $\lambda$, the exterior and interior limits become $\lambda e_0$ and $\lambda i_0$. We minimized the multiplier over the full vertex space with every code interval enforced. The smallest multiplier across primary sites was 2.520 and the median was 14.247. At $\rho=3/16$ the corresponding values were 0.151 and 1.213. Multipliers of 0.5, 1 and 2 admitted 8, 25 and 53 of the 70 sites there. These are sensitivity tests of numerical limits.
+
+At $3/16$, Energy met both limits at five sites and Edge at nine, with three in common. Choosing either supplied only 11 of the 25 feasible records. Allowing any convex combination raised the count to 18. Minimizing the squared change with just the exterior cap supplied 23. The two remaining cases were both rear sites at $g=5.25$, $\RR=125$ and 150. Capped recovered all 25. Table~\ref{tab:decision} compares the four fields at two of the 25 sites. We checked convex mixtures by intersecting the allowable intervals for the mixing coefficient over all faces. The comparison margin for this and the exterior-only fit was $10^{-8}$.
+
+\begin{table}[H]
+\caption{Two rear sites at $\rho=3/16$. Exterior and Interior give the peak speed change from Start in units of $U_\infty$. The Codes column counts matches among the 64 entries. Errors in corner velocity, the release profile and total release are percentages. The latter two use fitted fluxes. We selected these examples after comparing the methods.}\label{tab:decision}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+$g,\RR$ & Field & Codes & Exterior & Interior & Corner & Profile & Total\\
+\midrule
+4.5, 100 & Start & 58 & 0 & 0 & 9.24 & 0.868 & 0.155\\
+ & Energy & 64 & 0.008007 & 0.006039 & 9.19 & 0.862 & 0.105\\
+ & Edge & 64 & 0.000518 & 0.048116 & 11.60 & 1.204 & 0.062\\
+ & Capped & 64 & 0.006045 & 0.006854 & 9.20 & 0.865 & 0.104\\
+\midrule
+5.25, 125 & Start & 61 & 0 & 0 & 9.68 & 0.602 & 0.151\\
+ & Energy & 64 & 0.015009 & 0.012990 & 9.92 & 0.624 & 0.166\\
+ & Edge & 64 & 0.000629 & 0.193588 & 29.76 & 2.978 & 0.094\\
+ & Capped & 64 & 0.005480 & 0.046319 & 12.31 & 0.854 & 0.165\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $g=4.5$, $\RR=100$, Start missed six codes. Energy exceeded the exterior limit of 0.006045. Edge exceeded the interior limit of 0.045603. Capped met both. It slightly reduced the corner error and the fitted profile error and lowered the fitted total error from 0.155\% to 0.104\%. With upwinding the profile error rose from 0.923\% to 0.933\%. At $g=5.25$, $\RR=125$, the limits were 0.005480 and 0.046319. Capped recovered the three missing entries, but all three errors rose, the corner error from 9.68\% to 12.31\%. Here Start gives smaller errors when matching the codes is optional.
+
+Across the 25 feasible cases, Capped improved corner error at 18 sites and section RMS error at 22. Total release error decreased at 23 with fitted fluxes and at 21 with upwinding, with a median paired change of $-0.040$ percentage points for fitted fluxes. The profile improved at only 12 and 7, respectively. With fitted fluxes its median paired change was an increase of 0.001 percentage points. On the same 25 sites Energy, which ignores the limits, improved the corner error at 20, the section error at 22 and the fitted profile error at 22. Where Energy already meets both limits it is also the Capped minimizer. We excluded these five sites from the next comparison to avoid counting numerical differences as changes. At the other 20, the corner error of Capped was lower than that of Energy at 11 and higher at 9. Its fitted profile error was lower at 4 and higher at 16. Meeting the limits alone thus gave little guidance about accuracy.
+
+\textbf{Reproduction.} Select the rear sites with indices 211 and 228 from \texttt{v7\_receiver.csv}, \texttt{v7\_exchange.csv} and \texttt{v7\_caps.csv}. Use \texttt{v7\_sensitivity.csv} for the minimum multiplier, mixture and exterior-only fit. For the aggregate comparison use each site's own Start and take the median of paired differences. The 25 selected records form a feasible subset of the separate predictor group.
+\newpage
+\section{Changes in spacing, position, rotation and aperture cutoff}
+To test the range condition beyond the four archive masks, we varied $h$ over $1/32$, $1/48$ and $1/64$ on the same patch. For each of the four radii we placed the center at $(0,0)$, $(0.37h,-0.23h)$ and $(0.081,-0.067)$. We rotated each noncircular body by $0^\circ$, $17^\circ$ and $39^\circ$ about its center. We kept the rule that closes a face whose midpoint lies on or inside the solid and rejected openings below 0.02, 0.25, 0.60, 0.80 or 0.95. A convex body that misses the midpoint can occupy at most half of the face. Hence the two lowest cutoffs provide a check for identical masks. For each distinct mask we checked the local test, the two images by singular value decomposition and the chain formula against a linear program. In these additional programs we represented the image by the nonzero columns of $R'$ scaled to unit maximum magnitude. As a control we examined a centered circle on a $3\times3$ grid. To study the effect of spacing we also applied a smooth divergence-free field and a unit input in one cell to the centered circle at the three spacings.
+
+The 450 configurations produced 352 distinct masks. The original cutoff gave 90, unchanged at 0.25. Only the three larger cutoffs introduced the other 262. All had connected active cells. Each of the 9568 nonzero columns of $R'$ across the sweep reached a zero column in one loop. Sixteen masks had $R'=0$. The maximum entrywise difference of the two image projectors was below $5\times10^{-12}$. The longest surviving chain exceeded four reports on 119 masks. Table~\ref{tab:geometry7} lists the longest chain at each spacing. Even at the original cutoff, a translated body produced a chain of 41 sections. A new grid requires its own chain lengths.
+
+\begin{table}[H]
+\caption{Distinct masks and section coupling at each spacing. The last two columns give the longest surviving chain over all cutoffs and at the original cutoff alone.}\label{tab:geometry7}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Rank of $R'$} & \multicolumn{2}{c}{Longest chain}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$h$ & Masks & Smallest & Largest & All cutoffs & Cutoff 0.02\\
+\midrule
+$1/32$ & 117 & 0 & 35 & 24 & 23\\
+$1/48$ & 117 & 0 & 51 & 41 & 41\\
+$1/64$ & 118 & 0 & 74 & 53 & 27\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A connected mask can nevertheless fail the range condition. For a centered circle on a $3\times3$ grid, the eight active cells form a ring with no four-cell loop. Here $R'$ has rank two. With fixed outer speeds the only independent change is a circulation around the ring. Its opposite streamwise contributions cancel in each section sum by symmetry. The map from center values to $q$ has numerical rank three, so $q=(1,1,0)^T$ is attainable. It lies in the image of $R'$, yet the true threshold is $h=2/3$. Ignoring the range condition would give zero.
+
+\textbf{Dependence on the input and spacing.} For a centered circle with the original cutoff we sampled $(u,v)=(\partial_y\psi,-\partial_x\psi)$ at wet centers, with $\psi=y(x^2+y^2-1/4)^2/12$. This smooth field in the fluid is divergence free and vanishes at the wall. As $h$ decreased from $1/32$ through $1/48$ to $1/64$, $t(0)$ decreased from 0.01462 through 0.00998 to 0.00757 and $\delta_*$ from 0.002974 through 0.001576 to 0.000991. We then set $u=1$ in the cell containing $(-0.81,-0.81)$ and all other input values to zero. The affected area decreased as $h^2$. The thresholds fell from 0.02952 through 0.02003 to 0.01516, whereas $t(0)$ remained between 1.0005 and 1.0018. For the affected column $j$ and its two open neighbors, the run bound in the article gives $t(0)\ge |2q_j-q_{j-1}-q_{j+1}|/2$. This bound exceeded 0.999 on every grid. A small absolute section discrepancy can thus require a large speed change when exact recovery is imposed. These are controlled tests of the reporting and initialization rules. DNS convergence remains a separate question.
+
+For both inputs and their sum at all three spacings, we checked $t(0)$ and $\delta_*$ against full programs over face speeds. We added one test per spacing on the mask with the longest chain, selected after the sweep. All 12 pairs of minima agreed within $2\times10^{-13}$.
+\newpage
+\section{Study sequence and numerical checks}
+All stages used an archive already examined during model development. The sequence below distinguishes choices recorded before a particular calculation from analyses suggested by its results.
+\begin{table}[H]
+\caption{Timing of choices on the shared archive. File S1 contains the internal plans.}\label{tab:plan}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}X@{}}
+\toprule
+Stage & Choices and timing\\
+\midrule
+Earlier comparisons & Staggered corrections aimed at the initialized totals were planned and scored first. The exact recovery test followed inspection of the initialization changes.\\\addlinespace[3pt]
+Section tests & After examining exact recovery, we recorded the input changes, perturbations, tolerance grid, DNS comparison, alternative sections and direct checks before these runs.\\\addlinespace[3pt]
+Further diagnostics & The chain formula and its tests, relative tolerances, smooth replacement, interior cost and examples at 0.005 and 0.03 followed inspection of the results.\\\addlinespace[3pt]
+Receiver tests & With the thresholds and the errors of the balanced starts known, we recorded the report requests, the two repairs and their tie rule, the comparison limits and the velocity and scalar scores before computing the recovered fields.\\\addlinespace[3pt]
+Later receiver tests & The joint test of both limits, the Capped field, the multiplier, the convex combination, the least squares with the exterior limit alone, the count of omitted totals and the two examples followed inspection of the receiver results.\\\addlinespace[3pt]
+Other masks & The spacings, positions, rotations, cutoffs, local test, $3\times3$ control and two constructed inputs were recorded before the sweep. Full programs at the two finer spacings and on the longest chains were added afterwards, as was the scaling of columns in the sweep programs.\\
+\addlinespace[3pt]
+Reference and target tests & The alternative starts, storage fit, DNS targets and reference shifts followed inspection of the recovery results. We recorded the noise models, grouping and neighboring-condition test after seeing the DNS target comparison. The decision using both limits followed inspection of unrestricted neighbor transfers.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{Parameter grid.} We evaluated $t$ at 30 tolerances from 0 to 0.08 and solved separately for $\delta_*$. The largest $\delta_*$ of the 210 primary DNS inputs defines $\delta_{\rm ref}$. We also evaluated each primary radius with the maximum from the other two. Each is an internal scale.
+
+\textbf{Levels of verification.} The chain calculations used 2416 archived or modified inputs and 160 synthetic selections with nonuniform allowances. Their comparisons used reduced linear programs. Separate full-face checks comprised 64 exterior minima, 16 fixed-exterior thresholds, six interior minima, four cases for the selected pair, 82 two-limit tests and 12 pairs of minima in Section~S7. The 22 additional full-face checks used the common multiplier nearest unity in each nonempty combination of radius, neighboring-case request and decision. The checks overlap in geometry and input.
+
+\textbf{Numerics.} We used double precision with singular value cutoff $10^{-8}$ for the range test. The reduced exterior problems used HiGHS dual simplex with primal and dual feasibility tolerances $10^{-10}$ and independent residual and gap checks at $10^{-8}$. The receiver quadratic programs and common multiplier used Clarabel with absolute and relative gap and feasibility tolerances $10^{-10}$. We accepted solved or almost solved results only after checking residuals and the scaled gap below $10^{-7}$. The packed intervals exclude a margin of $10^{-8}$ at either endpoint. We checked all codes after recovery. The DNS input screen allowed $10^{-10}$ for numerical zero at exact recovery. The Edge quadratic stage allowed $3\times10^{-9}$ above the computed peak.
+
+\textbf{Numerical margins.} For the 22 additional checks, HiGHS interior point used primal and dual tolerances $10^{-9}$. The acceptance test required identical decisions and multiplier differences below $10^{-6}$. The observed differences were below $10^{-8}$. The convexity check on successive slopes in \texttt{check\_full6.py} allowed $10^{-6}$ for differencing. All solver assertions remain in the accompanying routines.
+\end{document}

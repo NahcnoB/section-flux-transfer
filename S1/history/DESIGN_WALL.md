@@ -1,0 +1,13 @@
+# Near-wall trace diagnostic, fixed before computing any new trace results
+
+The earlier corner comparisons are known. This analysis is exploratory and uses only the supplied S1 means and the same prescribed increments. The protocol concerns a distinct observable and cannot establish independent predictive validation. Use all 105 main and 35 transfer conditions, reporting groups and front/rear separately. No retuning of transfers or tolerances. Compare base, B, SQ, FQ, AQ, UQ, TQ and clipping at 0.004. The primary comparison is paired SQ versus FQ. Report all methods, including comparisons with the unconstrained B.
+
+## Sampling and end points
+
+On each of the parallel curves at distances h, 2h and 3h, use 256 equidistant midpoint samples in each quadrant (1024 per contour). Each quarter has two straight lengths c = 0.5-r and a quarter circle of radius r+offset. Sample the two Cartesian time-mean components by centered bilinear interpolation with zero values at dry centers. Use the downstream-pointing unit tangent on each half, so tangential speed is signed from the upstream to the downstream symmetry point on both halves. The primary endpoint is the RMS error in this signed mean trace over the entire 2h contour, in inflow speed units. Check 1h and 3h without pooling. Use absolute errors for comparisons. Report relative trace errors as a secondary quantity and also repeat sampling at 512 midpoints per quarter to check quadrature.
+
+Secondary reversal measure on the downstream half (x>0) is the fraction of samples with differing negative-tangential-velocity labels between estimate and DNS. Also report the reverse-flow length fraction and its absolute error. Assess sensitivity to ignoring weak reference samples |ut|<0.01 inflow units, reporting the fraction retained. Count the number of downstream quadrants where each profile has only one sign change from positive to negative. Do not infer separation, reattachment, wall stress, wake length or topology from these signs. Measure the sign error even where one crossing is absent. 
+
+## Decision rule
+
+Summarize each group and site with medians and paired wins using a tie margin of 1e−10 in inflow units (or fraction units). Claim consistent improvement for an endpoint only if median paired difference has that sign and strict wins are a majority at each of the three offsets, separately by site and group. State failures. For reversal labels, require the same direction after excluding weak reference samples before interpreting a consistent advantage. The main 2h result cannot by itself imply transferability. Offsets are sensitivity tests, not independent samples. Check dry stencil weights, geometry, components and repeated-resolution scores before use.

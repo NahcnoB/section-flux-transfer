@@ -1,0 +1,10 @@
+# Follow-up checks chosen after seeing the wall profile comparison
+
+We observed smaller wall profile errors for FQ than SQ at most primary sites. The following questions are exploratory. Keep all 210 sites with Sc = 1 and the fitted flux. Do not optimize the scalar output or reuse the scalar reference to choose a coefficient.
+
+1. Does equalizing the size of the balanced internal face increments eliminate the observed difference? Multiply SQ by the ratio of the Euclidean norm of the FQ increment to that of SQ, both measured after repair relative to the base. Do not truncate the ratio. Preserve the same external normals.
+2. Is the contrast sensitive to stair representation? Sample the same analytic obstacle at half spacing in each direction. Use bilinear interpolation of the original means extended by zero inside and nearest-value continuation at the open edges. Rebuild and rebalance faces on this grid for the DNS mean and every comparison. Compare base, SQ, FQ, scaled SQ, D and DQ, using the norm ratio for this grid. D and DQ are constrained only on the original grid. This perturbation changes the interpolation and mask together and adds no flow data.
+
+3. After comparisons 1 and 2, separate the spatial distribution from the total by normalizing each wall vector by its own total. Also recompute only the reference interior flows with the predicted outer normals for every comparison. This last diagnostic isolates dependence on the boundary prescription. The resulting reference uses a changed boundary, so keep it separate from the original comparison.
+
+4. After the transport and scaling results were available, test whether clipping can improve the velocity while keeping the wall profile at least as accurate as FQ. Quantify the interval of hypothetical wall-error ceilings that admits FQ and C4 but excludes SQ. At each site's FQ error itself, count strict C4 improvements for which SQ is worse than FQ. Repeat with the added requirement that scaled SQ also exceed the FQ error in the original comparison. Check persistence of the unscaled ordering over the original and four planned variants. No external engineering threshold was available.
